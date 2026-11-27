@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OV7670 live</title>
+<style>
+  body { margin: 0; padding: 16px; background: #111; color: #ddd; font: 15px system-ui, sans-serif; text-align: center; }
+  img { width: min(100%, 540px); aspect-ratio: 3 / 4; image-rendering: pixelated; background: #000; border: 1px solid #333; }
+  #status { margin: 12px; }
+  .ok { color: #6d6; } .bad { color: #fa5; }
+  button, a { font: inherit; margin: 3px; padding: 6px 12px; background: #222; color: #ddd; border: 1px solid #555; border-radius: 6px; text-decoration: none; cursor: pointer; display: inline-block; }
+  button.on { background: #264; }
+  table { margin: 12px auto; border-collapse: collapse; }
+  td { border: 1px solid #333; padding: 2px 14px; text-align: left; }
+</style>
+<img id="view" alt="camera image">
+<div id="status">connecting</div>
+<div>
+  <button data-a="bars">Color bars</button>
+  <button data-a="mirror">Mirror</button>
+  <button data-a="flip">Flip</button>
+  <button data-a="swap">Swap bytes</button>
+  <button data-a="reinit">Reset camera</button>
+  <a id="save" href="/frame.png" download="ov7670.png">Save image</a>
+</div>
+<table id="pins"></table>
+<script>
+const $ = id => document.getElementById(id);
+let shown = 0, loading = false;
+document.querySelectorAll('button').forEach(b => b.onclick = () =>
+  fetch('/action?name=' + b.dataset.a, { method: 'POST', headers: { 'X-Cam': '1' } }));
+$('view').onload = $('view').onerror = () => loading = false;
+async function tick() {
+  try {
+    const s = await (await fetch('/status')).json();
+    $('status').textContent = s.message + (s.fps ? ` · ${s.fps} fps · frame ${s.frame}` : '');
+    $('status').className = s.ok ? 'ok' : 'bad';
+    document.querySelectorAll('button').forEach(b => b.classList.toggle('on', !!s[b.dataset.a]));
+    if (s.frame !== shown && !loading) {
+      shown = s.frame; loading = true;
+      $('view').src = '/frame.png?n=' + shown;
+    }
+    $('pins').innerHTML = Object.entries(s.pins || {})
+      .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  } catch {
+    $('status').textContent = 'web server not reachable';
+    $('status').className = 'bad';
+  }
+  setTimeout(tick, 120);
+}
+tick();
+</script>
+</html>
