@@ -4,8 +4,10 @@ Live video from a cheap OV7670 camera module (no FIFO) to the browser, through t
 Nucleo board's USB cable. Plain register-level C, no CubeMX and no HAL.
 
 <p align="center">
-  <img src="docs/live_view.png" width="360" alt="Live view: a clothespin on a green notebook in front of a mate gourd">
+  <img src="docs/live_view.png" height="480" alt="Live view from the OV7670: a clothespin on a green notebook in front of a mate gourd">
+  <img src="docs/setup.jpg" height="480" alt="Phone photo of the same scene, with the Nucleo board, breadboard and wires">
 </p>
+<p align="center"><em>Left: what the OV7670 sees. Right: the setup, taken with a phone.</em></p>
 
 ```
 OV7670  --DCMI + DMA-->  STM32F446RE  --USB serial, 2 Mbaud-->  Python  -->  browser
