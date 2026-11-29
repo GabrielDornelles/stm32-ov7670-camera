@@ -1,5 +1,6 @@
-import sys, time
-sys.path.insert(0, '/home/gabriel/Documents/stm_projects/ov7670_cam/host')
+#!/usr/bin/env python3
+"""Compare clock, slew and drive settings on color bars (stop web.py first)."""
+import time
 from cam import *
 c = Camera()
 c.command('I'); c.write_reg(0x71, 0xB5)
